@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: MIT
+'use strict';
+const assert = require('node:assert/strict');
+const {solve, example} = require('./bounds.js');
+
+function valid(series, releases) {
+  return releases.every(({start,end,low,high}) => {
+    const sum = series.slice(start,end).reduce((a,b) => a+b,0);
+    return low <= sum && sum <= high;
+  });
+}
+function check(days, limit, releases) {
+  const feasible = [];
+  function extend(prefix) {
+    if (prefix.length === days) {
+      if (valid(prefix,releases)) feasible.push(prefix);
+      return;
+    }
+    for (let m=0; m<=limit; m++) extend([...prefix,m]);
+  }
+  extend([]);
+  if (!feasible.length) {
+    assert.throws(() => solve(days,releases,limit), /Inconsistent/);
+    return;
+  }
+  solve(days,releases,limit).forEach((result,i) => {
+    const values = feasible.map(series => series[i]);
+    assert.equal(result.min, Math.min(...values));
+    assert.equal(result.max, Math.max(...values));
+    for (const series of [result.atMin,result.atMax]) {
+      assert.ok(valid(series,releases));
+      assert.ok(series.every(m => Number.isInteger(m) && m>=0 && m<=limit));
+    }
+    assert.equal(result.atMin[i], result.min);
+    assert.equal(result.atMax[i], result.max);
+  });
+}
+for (let a=0; a<=9; a++) {
+  for (let b=0; b<=9; b++) {
+    for (const width of [0,2]) {
+      check(4,3,[{start:0,end:3,low:a,high:a+width},
+                 {start:1,end:4,low:b,high:b+width},
+                 {start:0,end:1,low:0,high:0}]);
+    }
+  }
+}
+console.log('Passed 200 exhaustive small-history checks, including contradictory releases.');
+for (const [policy,known,min,max] of [
+  ['exact',true,30,30], ['exact',false,30,210],
+  ['bands',true,1,59], ['threshold',true,0,1440]
+]) {
+  const result = example(policy,known);
+  assert.deepEqual([result.min,result.max],[min,max]);
+  console.log(policy, known ? 'known rest day' : 'unknown first day', min, 'to', max, 'minutes');
+}
+assert.equal(example('exact',true,false).max,1440);
+
+const exact = example('exact', true);
+assert.notDeepEqual(exact.atMin,exact.atMax);
+for (const series of [exact.atMin,exact.atMax]) {
+  assert.equal(series[0],0);
+  assert.equal(series[7],30);
+  assert.equal(series.slice(0,7).reduce((a,b) => a+b,0),180);
+}
+
+// A deterministic illustration, kept separate from any future evaluation set.
+const year = Array.from({length:365}, (_,i) => 10 + (31*i + 3*i*i) % 61);
+for (const rotate of [false,true]) {
+  const known = new Set(Array.from({length:52}, (_,w) => 7*w + (rotate ? w%7 : 0)));
+  for (const width of [1,30]) {
+    const windows = Array.from({length:359}, (_,start) => {
+      const total = year.slice(start,start+7).reduce((a,b) => a+b,0);
+      const low = width * Math.floor(total/width);
+      return {start,end:start+7,low,high:low+width-1};
+    });
+    const prior = Array.from(known, i => ({start:i,end:i+1,low:year[i],high:year[i]}));
+    const ranges = solve(year.length, windows.concat(prior));
+    const recovered = ranges.filter(({min,max},i) => {
+      assert.ok(min <= year[i] && year[i] <= max);
+      return !known.has(i) && min === max;
+    }).length;
+    assert.equal(recovered, width === 30 ? 0 : (rotate ? 313 : 1));
+    console.log(rotate ? 'Rotating weekday' : 'Same weekday',
+      width === 1 ? 'exact totals' : '30-minute bands',
+      recovered, 'of', year.length-known.size, 'hidden days recovered exactly');
+  }
+}

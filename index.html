@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What did Tuesday give away?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#163830;font:17px/1.5 system-ui,sans-serif}
+main{max-width:780px;margin:5vh auto;padding:0 22px 40px}h1{font:normal clamp(38px,6vw,62px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:0 0 22px}
+h2{font-size:18px;margin:0 0 8px}select{font:inherit;color:inherit;border:1px solid #7b968e;padding:7px;background:white;border-radius:6px;max-width:100%}
+label{display:block;margin:16px 0}input{accent-color:#06674b;width:18px;height:18px;vertical-align:middle}
+section{background:#154c40;color:white;padding:22px;border-radius:12px;margin:24px 0}output{display:block;color:#d6f5b7;font-size:clamp(24px,5vw,38px);font-weight:650}
+section p{margin:6px 0 0}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;text-align:center;font-size:clamp(12px,2.5vw,16px)}
+td,th{padding:8px 1px;border-bottom:1px solid #ccd7d0}td:last-child,th:last-child{background:#d6ebce;font-weight:650}
+small{display:block;color:#47645b;margin-top:18px}p{max-width:68ch}
+</style>
+<main>
+<h1>What did Tuesday give away?</h1>
+<p>Imagine you send your coach a seven-day exercise total every evening. On Monday you reported 180 minutes. On Tuesday you reached 210. What can your coach deduce about Tuesday alone?</p>
+<label>Sharing rule
+<select id="rule">
+<option value="exact">Exact totals</option>
+<option value="bands">30-minute bands</option>
+<option value="threshold">Reached 150 minutes?</option>
+</select></label>
+<label><input id="known" type="checkbox" checked> My coach knows I rested last Tuesday.</label>
+<label><input id="second" type="checkbox" checked> Share the second summary.</label>
+<section aria-live="polite">
+<h2 id="observed"></h2>
+<output id="result"></output>
+<p id="why"></p>
+</section>
+<h2>Two possible histories</h2>
+<p>Each row fits everything the coach knows. The last column shows the smallest and largest possible values for today.</p>
+<table><thead><tr><th scope="col">Today</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th>Mon</th><th>Tue</th></tr></thead>
+<tbody id="examples"></tbody></table>
+<small>Synthetic demonstration. Each day allows 0–1,440 whole minutes. These are mathematical extremes. Real routines or other information may narrow the range. The calculation runs locally.</small>
+</main>
+<script src="bounds.js"></script>
+<script>
+const rule = document.querySelector('#rule');
+const known = document.querySelector('#known');
+const second = document.querySelector('#second');
+function refresh() {
+  const {min,max,atMin,atMax} = example(rule.value,known.checked,second.checked);
+  const summaries = {exact:['180','210'],bands:['180–209','210–239'],threshold:['Yes','Yes']};
+  document.querySelector('#observed').textContent = 'Coach sees ' + summaries[rule.value].slice(0,second.checked?2:1).join(' → ');
+  document.querySelector('#result').textContent = (min===max?'Exactly '+min:min+' to '+max) + ' minutes today';
+  document.querySelector('#why').textContent = min===max ?
+    'The six shared days cancel. Today’s minutes equal 210 − 180 + 0.' :
+    'Several values still fit. Change a sharing rule or the coach’s prior knowledge to see what changes.';
+  const tbody = document.querySelector('#examples');
+  tbody.replaceChildren();
+  for (const [label,series] of [['Min',atMin],['Max',atMax]]) {
+    const row = tbody.insertRow();
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = label;
+    row.append(th);
+    for (const value of series) row.insertCell().textContent = value;
+  }
+}
+document.addEventListener('change',refresh);
+refresh();
+</script>
+</html>
