@@ -7,6 +7,8 @@ Imagine your coach joined you for a 20-minute walk. You keep the length of a sec
 
 [Download the demo](https://github.com/TheInternetOfValue/personal-disclosure-auditor/archive/refs/heads/main.zip), unzip it and open **index.html**. It works offline and uses only fictional examples.
 
+**Try “One year”.** With each seven-day total shared as a 30-minute range, a coach could pin down **zero** exact daily durations yet still tell that a walk happened on **185 of 313** hidden days. This is a calculation for one fictional year. It cannot tell us how often this happens to real people.
+
 ## Why we built this
 
 The eighth node of [The Internet of Value’s identity protocol](https://spec.theinternetofvalue.org/api/registry), `~WellbeingIdentity` → `~~ConsentAndDisclosure`, is about who can see what. We want a person to be able to check what someone could figure out by combining several answers.
@@ -24,6 +26,8 @@ Keep **bounds.js** next to **index.html**. No server, build step or account is n
 **Two reports** starts a separate example. The eight daily entries are visible only to you. The shaded strips show which seven days count toward each total. Uncheck the rest-day box to see how much difference one fact makes.
 
 In **Share less**, compare exact totals, ranges and a yes/no goal. Expand **Show me the numbers** to see how different days could lead to the same reports. The examples assume the coach knows only what is shown and uses whole minutes.
+
+In **One year**, switch between ranges and exact totals or change which weekdays the coach knows. Open **How can the coach tell?** and move the slider to check any day. All counts are calculated locally from the same example used in the tests.
 
 ## Reproduce the results
 
@@ -45,16 +49,24 @@ The command checks 200 small cases by enumerating every possible timeline and co
 
 The fourth row is an extra check in the command-line test. Monday’s exact total is already known. Sending a range on Tuesday cannot take that fact back.
 
-## Does it matter which days the coach knows?
+## How can 185 days give away a walk?
 
-The same command generates a 365-day illustration with 359 rolling windows. The coach knows one daily value in each of the first 52 full weeks. For each row we count how many of the other 313 days have exactly one possible value after all releases.
+The person walks every day in this illustration. The coach does **not** know that, or how we generated the minutes. Starting on day seven, the coach receives 359 daily reports, each covering the most recent seven days. The coach knows one daily value in each of the first 52 weeks. That leaves 365 − 52 = **313 days** to check.
 
-| Known weekday | Exact totals | Totals in 30-minute bands |
-|---|---:|---:|
-| Same weekday every week | 1 | 0 |
-| Advance one weekday each week | 313 | 0 |
+| Day the coach knows each week | Seven-day report | Exact minutes known | Walk confirmed | Rest still possible |
+|---|---|---:|---:|---:|
+| Monday, then Tuesday, and so on | 30-minute range | 0 | **185** | 128 |
+| Monday, then Tuesday, and so on | Exact total | 313 | 313 | 0 |
+| Always Monday | 30-minute range | 0 | 157 | 156 |
+| Always Monday | Exact total | 1 | 303 | 10 |
 
-Subtracting adjacent exact totals gives the difference between days seven days apart. One known Tuesday therefore fixes the entire chain of Tuesdays when all those totals are available. In the first row the final day falls on the same weekday as the 52 known days. In the second row the known days cover every weekday. These counts describe one constructed history. Zero exact recoveries can still conceal very narrow ranges.
+For example, the first two reports in the first row say **300–329** and **360–389** minutes. The coach knows the 10 minutes on day 1. The six middle days are the same in both reports. Day 8 must therefore account for at least 360 − 329 + 10 = **41 minutes** and at most 389 − 300 + 10 = **99 minutes**. A rest day is impossible.
+
+The program checks the full set of reports together. If every possible history has more than zero minutes on a day, a walk is confirmed. If the minimum and maximum match, the coach also knows the exact minutes. These two counts overlap. In the first row the other 128 days could each be a rest day in some history. They need not all be rest days in the same history.
+
+With exact totals, subtracting neighbouring reports links dates seven days apart. One known Tuesday fixes the whole chain of Tuesdays. When only Mondays are known, the final day is a 53rd Monday. That accounts for the one extra exact duration. The tests check both extreme histories for every day against all 359 reports and all 52 known values in each scenario.
+
+The example is separate from the proposed research evaluation. The coach remembers all reports, sees only one reporting rule at a time and knows nothing else. Someone with other information could infer more.
 
 <details>
 <summary>How the program finds the smallest and largest possible values</summary>

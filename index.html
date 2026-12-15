@@ -120,6 +120,49 @@ footer{gap:10px;font-size:12px}aside{font-size:13px}
 }
 @media(max-width:460px){.walk{padding:12px}.art{height:73px}.walk h2{font-size:20px}.nav button{font-size:13px}h1{font-size:36px}.actions .quiet{width:100%}.actions:has(.quiet) .primary{width:100%}.primary{padding:12px}.calendar{padding:14px 11px}.report{padding:10px 9px}.report b{font-size:17px}.day em{font-size:11px}.tools{padding:13px}.day b{font-size:12px}.report span{font-size:12px}.bar p{font-size:13px}.smallprint{font-size:14px}}
 @media(max-width:355px){.nav{gap:4px}.nav button{font-size:12px;gap:4px}.day b{font-size:11px}.key span:last-child{font-size:11px}.walk h2{font-size:18px}.walk p{font-size:13px}.choice{font-size:13px}.actions{gap:7px}.back{font-size:14px}.primary{font-size:14px}.report b{font-size:16px}}
+.year-tools{padding:18px 26px}
+.year-tools .choices{max-width:520px;margin-bottom:10px}
+.year-tools p{font-size:16px;color:var(--ash)}
+.tallies{display:grid;grid-template-columns:1fr 1fr;background:#f3f0e7;border-block:1px solid var(--line)}
+.tally{padding:16px 26px 19px}
+.tally h2{font-size:17px;font-weight:600}
+.tally b{font:500 clamp(50px,5vw,68px)/1 var(--serif);letter-spacing:-.04em;margin-right:7px}
+.tally p{display:flex;align-items:baseline;font-size:16px;margin-top:6px;flex-wrap:wrap}
+.tally+.tally{background:var(--soft);color:#903408;border-left:1px solid #e4ccb6}
+.year-map{padding:22px 26px 18px}
+.dots{display:grid;grid-template-columns:repeat(53,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:clamp(1px,.26vw,4px)}
+.dots i,.key-dot{border-radius:2px;background:#dfdacf;aspect-ratio:1}
+.dots .walked,.key-dot.walked{background:#b34312}
+.dots .observed,.key-dot.observed{background:#302c26}
+.legend{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:12px;font-size:14px}
+.key-dot{width:11px;display:inline-block;margin-right:6px}
+.year-map .check{margin-top:16px;border-top:1px solid var(--line)}
+.year-map .smallprint{margin-top:5px}
+.year-detail .sample{padding:14px 18px;background:#f3f0e7;border-radius:8px}
+.year-detail .sample p{margin-bottom:4px}
+.year-detail .sample input{width:100%;accent-color:var(--accent);margin:6px 0}
+.year-detail .smallprint{margin-top:15px}
+@media(max-width:880px){.nav{gap:13px}}
+@media(max-width:760px){
+  .nav{gap:6px}
+  .year-tools,.year-map,.tally{padding:14px 15px}
+  .year-tools p,.year-map .check,.tally h2{font-size:15px}
+  .tally p{font-size:14px}
+  .tally b{font-size:46px}
+  .legend{font-size:13px;gap:5px 11px}
+  .dots i{border-radius:1px}
+}
+@media(max-width:540px){
+  .nav{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+  .nav button{font-size:14px;min-height:36px}
+  .tally{padding:14px 10px}
+  .tally h2{font-size:14px}
+  .tally p{display:block;font-size:13px}
+  .tally b{display:block;margin-bottom:5px}
+  .key-dot{width:9px;margin-right:4px}
+  .year-map .smallprint{font-size:13px}
+  .year-detail .sample{padding:12px}
+}
 @media(prefers-reduced-motion:no-preference){.result:not([hidden]){animation:show .22s ease-out}@keyframes show{from{opacity:.3;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
 </style>
 </head>
@@ -153,6 +196,7 @@ footer{gap:10px;font-size:12px}aside{font-size:13px}
     <button data-go="1" aria-current="step"><span>1</span>Two walks</button>
     <button data-go="2"><span>2</span>Two reports</button>
     <button data-go="3"><span>3</span>Share less</button>
+    <button data-go="4"><span>4</span>One year</button>
   </nav>
 </header>
 <main>
@@ -193,7 +237,7 @@ footer{gap:10px;font-size:12px}aside{font-size:13px}
 </section>
 <section hidden id="part2">
   <h1 tabindex="-1">Where did the 180 minutes come from?</h1>
-  <p class="intro">A new example. Each evening you tell your coach how many minutes you walked over the last seven days. The daily entries stay private.</p>
+  <p class="intro">A new example. Each evening you tell your coach how many minutes you walked over the last seven days. You never send the daily entries.</p>
   <div class="sheet">
     <div class="calendar">
       <div class="key"><span class="kicker ink">Your private log</span><span>Minutes walked each day</span></div>
@@ -242,7 +286,48 @@ footer{gap:10px;font-size:12px}aside{font-size:13px}
       <p class="smallprint">This example counts whole minutes from 0 to 1,440 in a day. The widest ranges include unrealistic walks. Someone who knows your routine could narrow them down.</p>
     </details>
   </div>
-  <div class="actions"><button class="back" data-go="2"><span aria-hidden="true">←</span> Two reports</button><button class="quiet" id="reset">Start again ↺</button></div>
+  <div class="actions"><button class="back" data-go="2"><span aria-hidden="true">←</span> Two reports</button><button class="primary" data-go="4">See a whole year <span aria-hidden="true">→</span></button></div>
+</section>
+<section hidden id="part4">
+  <h1 tabindex="-1">Can they tell I walked at all?</h1>
+  <p class="intro">In this fictional year, your coach already knows your walking minutes on 52 days. What can they learn about the other <strong>313 days</strong> from your reports?</p>
+  <div class="sheet">
+    <div class="year-tools">
+      <div class="choices" role="group" aria-label="How to share each seven-day total">
+        <button class="choice" data-year="bands" aria-pressed="true">30-minute ranges</button>
+        <button class="choice" data-year="exact" aria-pressed="false">Exact totals</button>
+      </div>
+      <p id="yearPolicy"></p>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="tallies">
+        <div class="tally"><h2>How long did I walk?</h2><p><b id="yearExact"></b> <span>of 313 days known exactly</span></p></div>
+        <div class="tally"><h2>Did I walk at all?</h2><p><b id="yearWalked"></b> <span>of 313 days confirmed</span></p></div>
+      </div>
+      <figure class="year-map">
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <figcaption class="legend">
+          <span><i class="key-dot observed"></i>52 days already known</span>
+          <span><i class="key-dot walked"></i><span id="walkedKey"></span></span>
+          <span><i class="key-dot"></i><span id="restKey"></span></span>
+        </figcaption>
+        <label class="check"><input type="checkbox" id="rotate" checked>Change the known weekday each week</label>
+        <p class="smallprint" id="yearPattern"></p>
+      </figure>
+    </div>
+    <details class="year-detail" id="yearDetail">
+      <summary>How can the coach tell?</summary>
+      <p id="yearProof"></p>
+      <div class="sample">
+        <label for="pickDay">Check a day &nbsp; <strong id="chosenDay"></strong></label>
+        <input type="range" min="1" max="365" value="8" id="pickDay">
+        <p id="dayBounds" aria-live="polite"></p>
+      </div>
+      <p class="smallprint">The fictional person walked every day. The coach doesn’t know that. We check all 359 reports and the 52 known days together. If zero minutes is impossible, the coach knows a walk happened. If only one number fits, the coach knows the exact length too.</p>
+      <p class="smallprint">Each column covers a week, starting on Monday. The last column is day 365. This is one made-up year. It cannot tell us how often this happens in real life.</p>
+    </details>
+  </div>
+  <div class="actions"><button class="back" data-go="3"><span aria-hidden="true">←</span> Share less</button><button class="quiet" id="reset">Start again ↺</button></div>
 </section>
 <noscript>This example needs JavaScript. It runs entirely on your device.</noscript>
 </main>
@@ -259,7 +344,8 @@ const reports = [add(walks.slice(0,7)),add(walks.slice(1,8))];
 let policy='bands';
 let goal=false;
 function show(n){
-  for(let i=1;i<=3;i++) el('part'+i).hidden=i!==n;
+  for(let i=1;i<=4;i++) el('part'+i).hidden=i!==n;
+  if(n===4) drawYear();
   for(const b of document.querySelectorAll('.nav button')){
     if(+b.dataset.go===n) b.setAttribute('aria-current','step');
     else b.removeAttribute('aria-current');
@@ -325,7 +411,7 @@ function compare(){
     explain='Today equals last Tuesday plus 30. Last Tuesday could account for anything from 0 to all 180 minutes of the first report.';
   }else if(bands){
     title='Today could be '+min+' to '+max+' minutes.';
-    reason='Your coach can tell the seven-day total went up. They can’t pin down the length of today’s walk.';
+    reason='Even the smallest possible walk is longer than zero. Your coach knows you walked today, but can’t tell for how long.';
     explain=known?'The smallest increase is 210 − 209 = 1 minute. The largest is 239 − 180 = 59 minutes. Last Tuesday was zero, so the increase equals today’s walk.':
       'The smallest increase is 210 − 209 = 1 minute. Today could also account for all 239 minutes of the second report if the six days in common added up to zero.';
   }else{
@@ -340,6 +426,42 @@ function compare(){
   const rows=min===max?[atMin]:[atMin,atMax];
   el('evidence').innerHTML=rows.map(a=>'<tr><td>'+a[0]+'</td><td>'+add(a.slice(1,7))+'</td><td>'+a[7]+'</td></tr>').join('');
 }
+let yearRule='bands', annual;
+function inspectDay(){
+  const n=Number(el('pickDay').value), i=n-1;
+  const {min,max}=annual.ranges[i];
+  el('chosenDay').textContent='Day '+n;
+  const text=annual.known.has(i)?'Your coach already knew you walked '+min+' minutes. This day is left out of both counts.':
+    min===max?'Only '+min+' minutes fit all the reports. Your coach knows the exact length.':
+    min>0?'You could have walked for '+min+' to '+max+' minutes. A rest day is impossible.':
+    'You could have walked for 0 to '+max+' minutes. A rest day fits the reports too.';
+  el('dayBounds').textContent='Day '+n+' · '+text;
+}
+function drawYear(){
+  const rotate=el('rotate').checked;
+  if(!annual || annual.policy!==yearRule || annual.rotate!==rotate){
+    annual={...yearExample(yearRule,rotate),policy:yearRule,rotate};
+  }
+  const {known,windows,ranges,exact,walked,uncertain}=annual;
+  const report=w=>w.low===w.high?w.low+' minutes':w.low+'–'+w.high+' minutes';
+  for(const b of document.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed',String(b.dataset.year===yearRule));
+  el('yearPolicy').textContent='Each evening you share the last seven days of walking. Your first report says “'+report(windows[0])+'”.';
+  el('yearExact').textContent=exact;
+  el('yearWalked').textContent=walked;
+  el('walkedKey').textContent=walked+' walking days confirmed';
+  el('restKey').textContent=uncertain+' possible rest days';
+  el('dots').innerHTML=ranges.map(({min},i)=>'<i class="'+(known.has(i)?'observed':min>0?'walked':'')+'"></i>').join('');
+  el('yearPattern').textContent=rotate?'The coach knows Monday in week one, Tuesday in week two, and so on for 52 weeks.':'The coach knows Monday in each of the first 52 weeks.';
+  const first=annual.minutes[0];
+  const eighth=ranges[7];
+  el('yearProof').textContent=rotate?
+    'Take day 8. The first report says '+report(windows[0])+'. The next says '+report(windows[1])+'. Six days are in both. Day 1 drops out, taking '+first+' minutes with it. So day 8 must add '+(eighth.min===eighth.max?'exactly '+eighth.min:eighth.min+' to '+eighth.max)+' minutes.':
+    'The coach already knows the first 52 Mondays. Each new seven-day total adds today and drops the same weekday from last week. Comparing the reports can reveal information about other days too.';
+  inspectDay();
+}
+for(const b of document.querySelectorAll('[data-year]')) b.onclick=()=>{yearRule=b.dataset.year;drawYear()};
+el('rotate').onchange=drawYear;
+el('pickDay').oninput=inspectDay;
 for(const b of document.querySelectorAll('[data-go]')) b.addEventListener('click',()=>show(+b.dataset.go));
 el('reveal').onclick=()=>el('finding').hidden?reveal():hide();
 el('less').onclick=()=>{goal=!goal;reveal()};
@@ -353,9 +475,11 @@ el('reset').onclick=()=>{
   goal=false;policy='bands';
   el('send').checked=el('knew').checked=el('known').checked=true;
   el('working').open=false;
+  yearRule='bands';el('rotate').checked=true;el('pickDay').value=8;el('yearDetail').open=false;
   reveal();hide();week();compare();show(1);
 };
 week();compare();
+if(location.hash==='#year') show(4);
 </script>
 </body>
 </html>

@@ -66,4 +66,26 @@ function example(policy, knowsRestDay, includeSecond = true) {
   return today;
 }
 
-if (typeof module !== 'undefined') module.exports = {solve, example};
+// A fixed illustration, excluded from future evaluation. The coach gets only
+// the reports and the 52 observed values, never the generator or its routine.
+function yearExample(policy = 'bands', rotate = true) {
+  if (!['exact','bands'].includes(policy)) throw new Error('Unknown annual policy');
+  const minutes = Array.from({length:365}, (_,i) => 10 + (31*i + 3*i*i) % 61);
+  const known = new Set(Array.from({length:52}, (_,w) => 7*w + (rotate ? w%7 : 0)));
+  const width = policy === 'exact' ? 1 : 30;
+  const windows = Array.from({length:minutes.length-6}, (_,start) => {
+    const total = minutes.slice(start,start+7).reduce((a,b) => a+b,0);
+    const low = width * Math.floor(total/width);
+    return {start,end:start+7,low,high:low+width-1};
+  });
+  const prior = Array.from(known, i => ({start:i,end:i+1,low:minutes[i],high:minutes[i]}));
+  const ranges = solve(minutes.length, windows.concat(prior));
+  const hidden = ranges.filter((_,i) => !known.has(i));
+  // Two different questions about the same hidden days. These counts overlap.
+  const exact = hidden.filter(r => r.min === r.max).length;
+  const walked = hidden.filter(r => r.min > 0).length;
+  const uncertain = hidden.filter(r => r.min === 0 && r.max > 0).length;
+  return {minutes, known, windows, prior, ranges, hidden: hidden.length, exact, walked, uncertain};
+}
+
+if (typeof module !== 'undefined') module.exports = {solve, example, yearExample};
