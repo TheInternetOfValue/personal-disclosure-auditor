@@ -45,6 +45,23 @@ for (let a=0; a<=9; a++) {
   }
 }
 console.log('Passed 200 exhaustive small-history checks, including contradictory releases.');
+// The first screen uses two walks in one day. The coach joined the first.
+const morning = {start:0,end:1,low:20,high:20};
+const evening = solve(2,[morning,{start:0,end:2,low:50,high:50}])[1];
+assert.deepEqual([evening.min,evening.max],[30,30]);
+const goal = solve(2,[morning,{start:0,end:2,low:40,high:1440}])[1];
+assert.equal(goal.min,20);
+assert.ok(goal.max >= 45);
+console.log('Evening walk: exactly 30 minutes with the total, at least 20 with the goal.');
+
+// Sending a less precise second report cannot undo an earlier exact one.
+const mixed = solve(8,[
+  {start:0,end:1,low:0,high:0},
+  {start:0,end:7,low:180,high:180},
+  {start:1,end:8,low:210,high:239}
+])[7];
+assert.deepEqual([mixed.min,mixed.max],[30,59]);
+console.log('Exact Monday, Tuesday in a range, known rest day: 30 to 59 minutes.');
 for (const [policy,known,min,max] of [
   ['exact',true,30,30], ['exact',false,30,210],
   ['bands',true,1,59], ['threshold',true,0,1440]

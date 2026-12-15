@@ -1,66 +1,361 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: MIT -->
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What did Tuesday give away?</title>
+<meta name="color-scheme" content="light">
+<title>What can a total give away? · Personal Disclosure Auditor</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#163830;font:17px/1.5 system-ui,sans-serif}
-main{max-width:780px;margin:5vh auto;padding:0 22px 40px}h1{font:normal clamp(38px,6vw,62px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:0 0 22px}
-h2{font-size:18px;margin:0 0 8px}select{font:inherit;color:inherit;border:1px solid #7b968e;padding:7px;background:white;border-radius:6px;max-width:100%}
-label{display:block;margin:16px 0}input{accent-color:#06674b;width:18px;height:18px;vertical-align:middle}
-section{background:#154c40;color:white;padding:22px;border-radius:12px;margin:24px 0}output{display:block;color:#d6f5b7;font-size:clamp(24px,5vw,38px);font-weight:650}
-section p{margin:6px 0 0}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;text-align:center;font-size:clamp(12px,2.5vw,16px)}
-td,th{padding:8px 1px;border-bottom:1px solid #ccd7d0}td:last-child,th:last-child{background:#d6ebce;font-weight:650}
-small{display:block;color:#47645b;margin-top:18px}p{max-width:68ch}
+:root{--bg:#f8f5ee;--ink:#191814;--paper:#fffdf8;--line:#dcd6c9;--ash:#625e56;--accent:#ac3d0c;--soft:#f9eadc;--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;font:17px/1.5 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,summary{cursor:pointer;font:inherit;color:inherit}
+button{border:0;background:none;padding:0;line-height:1.3}
+button,summary{touch-action:manipulation}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ab481c;outline-offset:4px}
+h1:focus{outline:0}
+[hidden]{display:none!important}
+.shell{width:min(94%,1024px);margin:auto}
+header,footer,.nav,.topline,.actions,.row,.check{display:flex;align-items:center}
+header,footer,.topline,.actions,.row{justify-content:space-between;gap:16px}
+header{min-height:78px;border-bottom:1px solid var(--line)}
+.brand{font:600 21px/1.2 var(--serif);letter-spacing:-.025em}
+.nav{gap:26px}
+.nav button{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ash);padding:9px 0}
+.nav span{display:inline-grid;place-items:center;border:1px solid #bab4aa;border-radius:50%;width:24px;height:24px;font-weight:600;font-size:13px}
+.nav [aria-current=step]{color:var(--ink);font-weight:650}
+.nav [aria-current=step] span{background:var(--ink);border-color:var(--ink);color:#fffdf8}
+main{max-width:900px;margin:clamp(25px,5vh,58px) auto 36px}
+h1,h2,p,figure{margin:0}
+h1{font:500 clamp(40px,5.1vw,57px)/1.08 var(--serif);text-wrap:balance;letter-spacing:-.043em}
+.intro{font-size:clamp(17px,1.8vw,20px);line-height:1.48;margin-top:14px;color:#433e37;max-width:740px;text-wrap:pretty}
+.sheet{border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:26px 0 18px;overflow:hidden}
+.topline{padding:15px 26px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ash)}
+.kicker{font-weight:650;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--ash)}
+.ink{color:var(--ink)}
+.walks{display:grid;grid-template-columns:1fr 1fr}
+.walk{padding:20px 26px 23px}
+.walk+.walk{border-left:1px solid var(--line)}
+.art{width:100%;display:block;height:auto;color:#302c26}
+.walk h2{font:500 25px/1.1 var(--serif);letter-spacing:-.025em}
+.walk p{margin-top:5px;font-size:15px;color:var(--ash)}
+.time{white-space:nowrap;font-weight:620;font-size:22px;letter-spacing:-.035em}
+.walk .row{margin-top:17px;align-items:flex-start}
+.private{display:inline-flex;align-items:center;gap:6px;background:#f3efe7;border-radius:5px;font-size:15px;padding:6px 9px;font-weight:600}
+.private svg{width:15px;height:17px}
+.preview{display:flex;justify-content:space-between;gap:18px;align-items:center;border-top:1px solid var(--line);padding:20px 26px;background:#f3f0e7}
+.preview h2{font-weight:500;font-size:17px;margin:4px 0 0}
+.preview strong{font-weight:680}
+.primary,.quiet{border-radius:8px;font-weight:600;font-size:16px;min-height:46px;padding:12px 20px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;background:#b34312;color:var(--paper);box-shadow:0 1px 0 #0001}
+.primary:hover{background:#913507}
+.arrow{font-size:21px;line-height:1}
+.quiet{border:1px solid #b7afa1;background:var(--paper)}
+.quiet:hover,.choice:hover{background:#f2eee5}
+.back{font-size:15px;color:var(--ash);padding:12px 0;display:inline-flex;align-items:center;gap:8px}
+.back:hover,summary:hover{color:var(--accent)}
+.result{padding:21px 26px;background:var(--soft);border-top:1px solid #e4ccb6}
+.result h2{font:500 clamp(25px,3vw,33px)/1.15 var(--serif);letter-spacing:-.026em}
+.result p{margin-top:7px;font-size:17px;max-width:760px;text-wrap:pretty}
+.result .math{font-weight:650;color:#923509}
+.result p+p{margin-top:4px}
+.actions{margin-top:20px;flex-wrap:wrap}
+aside,footer{color:var(--ash);font-size:14px}
+aside{display:flex;align-items:flex-start;gap:9px}
+aside svg{margin-top:2px;width:15px;flex:0 0 15px}
+footer{border-top:1px solid var(--line);padding:20px 0 30px;flex-wrap:wrap;font-size:13px}
+footer a{color:inherit;text-underline-offset:3px}
+.calendar{padding:22px 24px}
+.key{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+.key span:last-child{color:var(--ash);font-size:14px}
+.days,.bar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.day{text-align:center}
+.day b,.day span,.day em{display:block}
+.day b{font-size:15px;font-weight:600}
+.day em{margin-top:2px;font-style:normal;font-size:13px;color:var(--ash)}
+.day span{font-size:24px;font-weight:600;line-height:1.3;margin-top:8px;background:#edeae1;border-radius:5px;padding:13px 0}
+.day:first-child span{background:#f4f0ea;border:1px dashed #a49a88;padding:12px 0}
+.day:last-child span{background:var(--soft);color:var(--accent);border:1px solid #c65a2a;padding:12px 0}
+.day:first-child b,.day:last-child b{color:var(--accent)}
+.bar{margin-top:9px}
+.bar p{grid-column:1/8;background:#edebe4;border-left:2px solid #776f61;display:flex;align-items:center;justify-content:space-between;gap:5px;border-radius:3px;padding:10px 15px;font-size:16px}
+.bar.today p{grid-column:2/9;background:var(--soft);border-color:var(--accent)}
+.bar strong{white-space:nowrap}
+.calc{font-size:16px;color:#524c42;margin-top:17px;text-wrap:pretty}
+.smallprint{font-size:15px;color:var(--ash);margin-top:14px}
+.check{cursor:pointer;gap:10px;font-size:16px;padding:14px 0 0}
+.check input{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent);margin:0}
+.tools{padding:22px 26px}
+.choices{display:flex;gap:6px;padding:5px;background:#efebe3;border-radius:10px;margin:0 0 20px}
+.choice{flex:1 1 0;font-size:16px;font-weight:550;padding:12px 3px;border-radius:6px;color:#5c574d}
+.choice[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pair{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.report{padding:16px 20px}
+.report+.report{border-left:1px solid var(--line)}
+.report span,.report b{display:block}
+.report span{color:var(--ash);font-size:15px}
+.report b{font-size:clamp(21px,2.7vw,29px);letter-spacing:-.03em;margin:4px 0 0;line-height:1.35}
+.checks{display:flex;gap:4px 28px;flex-wrap:wrap;margin-top:4px}
+details{border-top:1px solid var(--line);padding:0 26px}
+summary{padding:15px 0;font-size:16px;font-weight:600}
+details p{margin:0 0 16px;max-width:760px;font-size:16px}
+table{width:100%;border-collapse:collapse;text-align:center;margin-bottom:14px;font-size:16px}
+th,td{padding:8px 2px;border-bottom:1px solid var(--line)}
+th{font-size:14px;font-weight:600}
+td:last-child,th:last-child{color:var(--accent);font-weight:700}
+th:first-child{text-align:left}
+@media(min-width:761px) and (max-height:800px){header{min-height:60px}main{margin:24px auto}.sheet{margin:18px 0 14px}.walk{padding:15px 22px}.art{max-height:105px}.preview,.result{padding:15px 22px}.actions{margin-top:12px}h1{font-size:48px}}
+@media(max-width:760px){
+.shell{width:92%}header{flex-direction:column;align-items:stretch;gap:9px;padding:15px 0 9px}.brand{font-size:19px}.nav{gap:10px;justify-content:space-between}.nav button{font-size:14px;padding:6px 0;gap:6px}.nav span{width:22px;height:22px;font-size:12px}
+main{margin:23px auto 27px}.intro{margin-top:10px}.sheet{margin:18px 0 14px;border-radius:11px}
+.topline{padding:12px 15px;font-size:13px}.kicker{font-size:11px}.walk{padding:15px}.walk .row,.preview{flex-direction:column;align-items:stretch;gap:10px}
+.walk h2{font-size:22px}.walk p{font-size:14px;line-height:1.32;min-height:36px}.walk .row{margin-top:11px}.walk .time{display:block;align-self:flex-start;font-size:21px;line-height:30px}.walk .private{font-size:14px;padding:5px 8px}
+.preview,.result,.tools,.calendar{padding:16px}.preview h2,.result p{font-size:16px}.primary,.quiet{font-size:15px;padding:12px 14px}.primary{gap:9px}.actions{gap:10px;margin-top:14px}.actions .primary{margin-left:auto}
+.checks{display:block}.check{font-size:15px}.days,.bar{gap:3px}.day b{font-size:13px}.day em{font-size:12px}.day span{font-size:18px;padding:10px 0}.day:first-child span,.day:last-child span{padding:9px 0}
+.bar p{font-size:14px;padding:9px 8px}.key{margin-bottom:12px}.key span:last-child{font-size:12px}.calc{font-size:15px}
+.choices{gap:2px;padding:4px;margin-bottom:14px}.choice{font-size:14px;padding:11px 2px}.report{padding:12px}.report b{font-size:20px}.report span{font-size:13px}
+details{padding:0 15px}summary,details p{font-size:15px}table{font-size:14px}th{font-size:12px}
+footer{gap:10px;font-size:12px}aside{font-size:13px}
+}
+@media(max-width:460px){.walk{padding:12px}.art{height:73px}.walk h2{font-size:20px}.nav button{font-size:13px}h1{font-size:36px}.actions .quiet{width:100%}.actions:has(.quiet) .primary{width:100%}.primary{padding:12px}.calendar{padding:14px 11px}.report{padding:10px 9px}.report b{font-size:17px}.day em{font-size:11px}.tools{padding:13px}.day b{font-size:12px}.report span{font-size:12px}.bar p{font-size:13px}.smallprint{font-size:14px}}
+@media(max-width:355px){.nav{gap:4px}.nav button{font-size:12px;gap:4px}.day b{font-size:11px}.key span:last-child{font-size:11px}.walk h2{font-size:18px}.walk p{font-size:13px}.choice{font-size:13px}.actions{gap:7px}.back{font-size:14px}.primary{font-size:14px}.report b{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.result:not([hidden]){animation:show .22s ease-out}@keyframes show{from{opacity:.3;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
 </style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="lock" viewBox="0 0 18 21"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="8.5" width="14" height="11" rx="2.5"/><path d="M5 8V6a4 4 0 018 0v2M9 13v2"/></g></symbol>
+  <g id="tree" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="var(--paper)" stroke-width="1.6">
+    <path d="M0 0v-8h-14l8-13h-5l7-12h-4l8-19 8 19H4l7 12H6l8 13H0M0-8v-23"/>
+  </g>
+  <g id="walker" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+    <circle cy="-45" r="5.1" cx="4" fill="currentColor"/><path d="M2-35l-5 16 9 6 4 13M-3-19l-4 10-9 8" stroke-width="4.2"/>
+    <path d="M-3-20l-1-13 6-5 4 3-2 17Z" fill="currentColor" stroke-width="2"/>
+    <path d="M3-34l6 9 8-4M-3-33l-8 6-1 8" stroke-width="3"/>
+  </g>
+  <symbol id="path" viewBox="0 0 360 112">
+    <g stroke="currentColor" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 82q48-33 111-13t116 1q70-25 123 10M85 64q29-29 64-18t57 26M212 69l19-21 11 5 27-28 31 32" stroke="#9d9484"/>
+      <path d="M3 99q65-12 140-8t137-1 76 2M19 104h17m200-4h23m12-1h42M108 98h19"/>
+      <path d="M95 90l-3-7m3 7 4-6m132 6-3-5m4 5 3-8m85 6 2-6m1 5 3-3"/>
+      <use href="#tree" x="64" y="90"/><use href="#tree" transform="translate(43 92) scale(.72)"/>
+      <use href="#tree" transform="translate(299 88) scale(1.26)"/><use href="#tree" transform="translate(276 88) scale(.8)"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+<div class="shell">
+<header>
+  <div class="brand">~The Internet of Value~</div>
+  <nav class="nav" aria-label="Explore the examples">
+    <button data-go="1" aria-current="step"><span>1</span>Two walks</button>
+    <button data-go="2"><span>2</span>Two reports</button>
+    <button data-go="3"><span>3</span>Share less</button>
+  </nav>
+</header>
 <main>
-<h1>What did Tuesday give away?</h1>
-<p>Imagine you send your coach a seven-day exercise total every evening. On Monday you reported 180 minutes. On Tuesday you reached 210. What can your coach deduce about Tuesday alone?</p>
-<label>Sharing rule
-<select id="rule">
-<option value="exact">Exact totals</option>
-<option value="bands">30-minute bands</option>
-<option value="threshold">Reached 150 minutes?</option>
-</select></label>
-<label><input id="known" type="checkbox" checked> My coach knows I rested last Tuesday.</label>
-<label><input id="second" type="checkbox" checked> Share the second summary.</label>
-<section aria-live="polite">
-<h2 id="observed"></h2>
-<output id="result"></output>
-<p id="why"></p>
+<section id="part1">
+  <h1 tabindex="-1">Can I keep my second walk private?</h1>
+  <p class="intro">Your coach knows you took two walks today. They joined you for the first. You want to keep the length of the second one private.</p>
+  <div class="sheet">
+    <div class="topline"><span class="kicker ink">What your coach knows</span><span>Made-up example</span></div>
+    <div class="walks">
+      <div class="walk">
+        <svg class="art" aria-hidden="true" viewBox="0 0 360 112">
+          <circle cx="102" cy="30" r="13" fill="#BF4812"/>
+          <g stroke="#bf4812" stroke-width="1.6" stroke-linecap="round"><path d="M102 8v4m-22 18h4m36 0h4m-38-16 3 3m26 26 3 3m0-32-3 3M86 46l3-3M102 48v4"/></g>
+          <use href="#path"/><use href="#walker" transform="translate(164 91) scale(1.08)"/><use href="#walker" transform="translate(196 92) scale(.97)" color="#6D6559"/>
+        </svg>
+        <div class="row"><div><h2>Morning walk</h2><p>With your coach</p></div><strong class="time">20 min</strong></div>
+      </div>
+      <div class="walk">
+        <svg class="art" aria-hidden="true" viewBox="0 0 360 112">
+          <path d="M113 13a16 16 0 1 0 14 24 18 18 0 0 1-14-24" fill="currentColor"/>
+          <path d="M159 18v9m-4-4.5h8m52 8v6m-3-3h6m-32-24v6m-3-3h6M71 20v5m-2-2.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <use href="#path"/><use href="#walker" transform="translate(182 92) scale(1.08)"/>
+        </svg>
+        <div class="row"><div><h2>Evening walk</h2><p>On your own</p></div><span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>Hidden</span></div>
+      </div>
+    </div>
+    <div class="preview">
+      <div><span class="kicker">What you plan to share</span><h2 id="plan">“I walked <strong>50 minutes</strong> today.”</h2></div>
+      <button class="primary" id="reveal" aria-controls="finding" aria-expanded="false">What can they tell? <span class="arrow" aria-hidden="true">→</span></button>
+    </div>
+    <div aria-live="polite" aria-atomic="true"><div class="result" hidden id="finding"></div></div>
+  </div>
+  <aside id="offline"><svg aria-hidden="true" viewBox="0 0 18 21"><use href="#lock"/></svg>This is a preview. Nothing gets sent.</aside>
+  <div class="actions" hidden id="firstNext">
+    <button class="quiet" id="less">Try sharing just a goal</button>
+    <button class="primary" data-go="2">Try a new example <span class="arrow" aria-hidden="true">→</span></button>
+  </div>
 </section>
-<h2>Two possible histories</h2>
-<p>Each row fits everything the coach knows. The last column shows the smallest and largest possible values for today.</p>
-<table><thead><tr><th scope="col">Today</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th>Mon</th><th>Tue</th></tr></thead>
-<tbody id="examples"></tbody></table>
-<small>Synthetic demonstration. Each day allows 0–1,440 whole minutes. These are mathematical extremes. Real routines or other information may narrow the range. The calculation runs locally.</small>
+<section hidden id="part2">
+  <h1 tabindex="-1">Where did the 180 minutes come from?</h1>
+  <p class="intro">A new example. Each evening you tell your coach how many minutes you walked over the last seven days. The daily entries stay private.</p>
+  <div class="sheet">
+    <div class="calendar">
+      <div class="key"><span class="kicker ink">Your private log</span><span>Minutes walked each day</span></div>
+      <div id="days" class="days"></div>
+      <div class="bar"><p><span>Monday’s report</span><strong id="mon"></strong></p></div>
+      <div class="bar today"><p><span>Tuesday’s report</span><strong id="tue"></strong></p></div>
+      <p class="calc"><b>Monday’s walk took 30 minutes.</b> The report covers all seven days, from last Tuesday to Monday. Six walks × 30 minutes = <b>180 minutes</b>.</p>
+      <p class="calc"><b>On Tuesday</b>, the rest day drops out and today’s walk comes in. Seven walks × 30 minutes = <b>210 minutes</b>.</p>
+    </div>
+    <div class="result">
+      <h2>Can your coach work out today’s walk?</h2>
+      <label class="check"><input type="checkbox" id="knew" checked>Your coach knows you rested last Tuesday.</label>
+      <div id="answer" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="back" data-go="1"><span aria-hidden="true">←</span> Two walks</button>
+    <button class="primary" data-go="3">Try sharing less <span class="arrow" aria-hidden="true">→</span></button>
+  </div>
+</section>
+<section hidden id="part3">
+  <h1 tabindex="-1">How much should I share?</h1>
+  <p class="intro">Imagine you could choose again before sending either report. What could your coach learn about today’s walk?</p>
+  <div class="sheet">
+    <div class="tools">
+      <div class="choices" role="group" aria-label="Choose how to share both reports">
+        <button class="choice" data-rule="exact" aria-pressed="false">Exact totals</button>
+        <button class="choice" data-rule="bands" aria-pressed="true">Ranges</button>
+        <button class="choice" data-rule="threshold" aria-pressed="false">Goal only</button>
+      </div>
+      <div class="pair" aria-live="polite" aria-atomic="true">
+        <div class="report"><span>Monday’s report</span><b id="first"></b></div>
+        <div class="report"><span>Tuesday’s report</span><b id="second"></b></div>
+      </div>
+      <p class="smallprint" id="desc"></p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="known" checked>Coach knows last Tuesday was a rest day</label>
+        <label class="check"><input type="checkbox" id="send" checked>Include Tuesday’s report</label>
+      </div>
+    </div>
+    <div class="result" aria-live="polite" aria-atomic="true"><h2 id="possible"></h2><p id="why"></p></div>
+    <details id="working"><summary>Show me the numbers</summary>
+      <p id="explain"></p>
+      <p id="caption"></p>
+      <table aria-labelledby="caption"><thead><tr><th scope="col">Last Tue</th><th scope="col">Wed to Mon</th><th scope="col">Today</th></tr></thead><tbody id="evidence"></tbody></table>
+      <p class="smallprint">This example counts whole minutes from 0 to 1,440 in a day. The widest ranges include unrealistic walks. Someone who knows your routine could narrow them down.</p>
+    </details>
+  </div>
+  <div class="actions"><button class="back" data-go="2"><span aria-hidden="true">←</span> Two reports</button><button class="quiet" id="reset">Start again ↺</button></div>
+</section>
+<noscript>This example needs JavaScript. It runs entirely on your device.</noscript>
 </main>
+<footer><span>Personal Disclosure Auditor · Fictional walks</span><span>Runs on your device · No data sent</span></footer>
+</div>
 <script src="bounds.js"></script>
 <script>
-const rule = document.querySelector('#rule');
-const known = document.querySelector('#known');
-const second = document.querySelector('#second');
-function refresh() {
-  const {min,max,atMin,atMax} = example(rule.value,known.checked,second.checked);
-  const summaries = {exact:['180','210'],bands:['180–209','210–239'],threshold:['Yes','Yes']};
-  document.querySelector('#observed').textContent = 'Coach sees ' + summaries[rule.value].slice(0,second.checked?2:1).join(' → ');
-  document.querySelector('#result').textContent = (min===max?'Exactly '+min:min+' to '+max) + ' minutes today';
-  document.querySelector('#why').textContent = min===max ?
-    'The six shared days cancel. Today’s minutes equal 210 − 180 + 0.' :
-    'Several values still fit. Change a sharing rule or the coach’s prior knowledge to see what changes.';
-  const tbody = document.querySelector('#examples');
-  tbody.replaceChildren();
-  for (const [label,series] of [['Min',atMin],['Max',atMax]]) {
-    const row = tbody.insertRow();
-    const th = document.createElement('th');
-    th.scope = 'row';
-    th.textContent = label;
-    row.append(th);
-    for (const value of series) row.insertCell().textContent = value;
+'use strict';
+const el = id => document.getElementById(id);
+const names = ['Tue','Wed','Thu','Fri','Sat','Sun','Mon','Tue'];
+const walks = [0,30,30,30,30,30,30,30];
+const add = a => a.reduce((sum,x)=>sum+x,0);
+const reports = [add(walks.slice(0,7)),add(walks.slice(1,8))];
+let policy='bands';
+let goal=false;
+function show(n){
+  for(let i=1;i<=3;i++) el('part'+i).hidden=i!==n;
+  for(const b of document.querySelectorAll('.nav button')){
+    if(+b.dataset.go===n) b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
   }
+  el('part'+n).querySelector('h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
 }
-document.addEventListener('change',refresh);
-refresh();
+function reveal(){
+  el('plan').innerHTML=goal?'“I met my <strong>40-minute</strong> walking goal.”':'“I walked <strong>50 minutes</strong> today.”';
+  el('less').textContent=goal?'Try the exact total':'Try sharing just a goal';
+  el('reveal').textContent='Hide answer';
+  el('reveal').className='quiet';
+  el('reveal').setAttribute('aria-expanded','true');
+  el('offline').hidden=true;
+  el('firstNext').hidden=el('finding').hidden=false;
+  el('finding').innerHTML=goal?
+    '<h2>They know you walked at least 20 minutes alone.</h2><p>The first walk covered 20 of your 40-minute goal. An evening walk of 20, 30 or 45 minutes would fit. The exact length stays private in this example.</p>':
+    '<h2>They can work out the hidden 30 minutes.</h2><p><span class="math">50 minutes in total − 20 together = 30 alone.</span></p><p>The evening entry stays hidden. The total gives its length away.</p>';
+}
+function hide(){
+  el('reveal').innerHTML='What can they tell? <span class="arrow" aria-hidden="true">→</span>';
+  el('reveal').className='primary';
+  el('reveal').setAttribute('aria-expanded','false');
+  el('offline').hidden=false;
+  el('firstNext').hidden=el('finding').hidden=true;
+}
+function week(){
+  el('days').innerHTML=walks.map((minutes,i)=>'<div class="day"><b>'+names[i]+'</b><em>'+(i===0?'Last':i===7?'Today':'Day '+(i+1))+'</em><span>'+minutes+'</span></div>').join('');
+  el('mon').textContent=reports[0]+' min';
+  el('tue').textContent=reports[1]+' min';
+  const known=el('knew').checked;
+  const result=example('exact',known);
+  el('answer').innerHTML=known?
+    '<p><b>Yes.</b> The six days in the middle are the same. Your coach knows last Tuesday added zero, so the extra 30 minutes must be today’s walk.</p><p class="math">210 − 180 + 0 = '+result.min+' minutes today.</p>':
+    '<p><b>They can’t tell exactly.</b> They know you walked 30 minutes more than last Tuesday. If you walked 10 minutes then, you walked 40 today.</p><p class="math">Today could be anywhere from '+result.min+' to '+result.max+' minutes.</p>';
+}
+function compare(){
+  const known=el('known').checked, send=el('send').checked;
+  const {min,max,atMin,atMax}=example(policy,known,send);
+  for(const b of document.querySelectorAll('[data-rule]')) b.setAttribute('aria-pressed',String(policy===b.dataset.rule));
+  const exact=policy==='exact', bands=policy==='bands';
+  const shown=reports.map(total=>{
+    const low=Math.floor(total/30)*30;
+    return exact?total+' min':bands?low+'–'+(low+29)+' min':total>=150?'Goal met':'Below goal';
+  });
+  el('first').textContent=shown[0];
+  el('second').textContent=send?shown[1]:'Withheld';
+  el('desc').textContent=exact?'Each report gives the exact number of minutes walked in the last seven days.':
+    bands?'Your coach sees a range instead of a single number for each week.':
+    'Each report says only whether you walked at least 150 minutes in the last seven days.';
+  let title, reason, explain;
+  if(!send){
+    title='Monday’s report says nothing about today.';
+    reason='It ends on Monday. Your coach could still know things from other sources.';
+    explain='There is no report covering today. The model allows every whole number of minutes in a day.';
+  }else if(exact && known){
+    title='Your coach knows today’s walk took '+min+' minutes.';
+    reason='Six days appear in both reports. Last Tuesday added zero, so the entire increase came from today.';
+    explain='210 − 180 + 0 = 30. Both reports can be true only if you walked 30 minutes today.';
+  }else if(exact){
+    title='Today could be '+min+' to '+max+' minutes.';
+    reason='Your coach knows you walked 30 minutes more than last Tuesday. They don’t know how long you walked then.';
+    explain='Today equals last Tuesday plus 30. Last Tuesday could account for anything from 0 to all 180 minutes of the first report.';
+  }else if(bands){
+    title='Today could be '+min+' to '+max+' minutes.';
+    reason='Your coach can tell the seven-day total went up. They can’t pin down the length of today’s walk.';
+    explain=known?'The smallest increase is 210 − 209 = 1 minute. The largest is 239 − 180 = 59 minutes. Last Tuesday was zero, so the increase equals today’s walk.':
+      'The smallest increase is 210 − 209 = 1 minute. Today could also account for all 239 minutes of the second report if the six days in common added up to zero.';
+  }else{
+    title='Your coach knows you met both goals.';
+    reason='They can’t tell if you walked today or whether your seven-day total went up or down.';
+    explain='The six days in common could already cover all 150 minutes. Any amount today would still qualify.';
+  }
+  el('possible').textContent=title;
+  el('why').textContent=reason;
+  el('explain').textContent=explain;
+  el('caption').textContent=min===max?'Here is one way the minutes can add up. The middle column combines the six days in both reports.':'Both rows fit what your coach knows. The middle column adds up the six days from Wednesday to Monday. All numbers are minutes.';
+  const rows=min===max?[atMin]:[atMin,atMax];
+  el('evidence').innerHTML=rows.map(a=>'<tr><td>'+a[0]+'</td><td>'+add(a.slice(1,7))+'</td><td>'+a[7]+'</td></tr>').join('');
+}
+for(const b of document.querySelectorAll('[data-go]')) b.addEventListener('click',()=>show(+b.dataset.go));
+el('reveal').onclick=()=>el('finding').hidden?reveal():hide();
+el('less').onclick=()=>{goal=!goal;reveal()};
+for(const id of ['knew','known']) el(id).onchange=()=>{
+  el('knew').checked=el('known').checked=el(id).checked;
+  week();compare();
+};
+el('send').onchange=compare;
+for(const b of document.querySelectorAll('[data-rule]')) b.onclick=()=>{policy=b.dataset.rule;compare()};
+el('reset').onclick=()=>{
+  goal=false;policy='bands';
+  el('send').checked=el('knew').checked=el('known').checked=true;
+  el('working').open=false;
+  reveal();hide();week();compare();show(1);
+};
+week();compare();
 </script>
+</body>
 </html>
